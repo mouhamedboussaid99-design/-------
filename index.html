@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة جروب الحسابات الدينية | النسخة المتكاملة والدائمة</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Cairo & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Firebase SDKs (Compat v10.14.1 for clean runtime config & presence/firestore integration) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        quran: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0b1310;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.07) 0%, transparent 45%);
+            color: #f3f4f6;
+        }
+
+        @keyframes livePulse {
+            0% { transform: scale(0.85); opacity: 0.9; }
+            70% { transform: scale(2.3); opacity: 0; }
+            100% { transform: scale(2.3); opacity: 0; }
+        }
+
+        .live-indicator::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background-color: #10b981;
+            animation: livePulse 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* تنسيق شريط التمرير العصري للوضع الداكن */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #111b17; }
+        ::-webkit-scrollbar-thumb { background: #1f352c; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2d4d40; }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- ===================================================================== -->
+    <!-- 1. حاوية الإشعارات الفورية (Toast Notifications)                       -->
+    <!-- ===================================================================== -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-[70] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. شاشة تسجيل الدخول وإنشاء الحساب (Authentication Screen)            -->
+    <!-- ===================================================================== -->
+    <section id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#061410] via-[#0c241d] to-[#071511] relative overflow-hidden">
+        <div class="absolute inset-0 opacity-[0.06] pointer-events-none flex items-center justify-center">
+            <i class="fa-solid fa-mosque text-[28rem] text-amber-400"></i>
+        </div>
+
+        <div class="bg-[#111d18]/95 backdrop-blur-xl w-full max-w-lg rounded-3xl shadow-2xl border border-emerald-800/60 p-6 sm:p-8 relative z-10">
+            <!-- شعار المنصة -->
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-gradient-to-tr from-emerald-900 to-emerald-700 rounded-2xl mx-auto flex items-center justify-center shadow-lg border border-amber-400/70 mb-3">
+                    <i class="fa-solid fa-kaaba text-2xl text-amber-300"></i>
+                </div>
+                <h1 class="text-2xl font-black text-white">منصة جروب الحسابات الدينية</h1>
+                <p class="text-xs sm:text-sm text-emerald-200/80 mt-1">حفظ دائم للملفات والحسابات والمحتوى الجاهز للنشر</p>
+
+                <!-- عداد الزوار والمتواجدين الآن -->
+                <div class="inline-flex items-center gap-2 bg-emerald-950/90 border border-emerald-700/70 px-3.5 py-1.5 rounded-full mt-3">
+                    <span class="relative flex h-2.5 w-2.5 live-indicator">
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+                    </span>
+                    <span class="text-xs font-bold text-emerald-100">
+                        المتواجدون الآن: <span class="online-count-text text-amber-300 font-extrabold">1</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- التبديل بين الدخول والتسجيل -->
+            <div class="grid grid-cols-2 gap-2 bg-[#0b1411] p-1.5 rounded-2xl border border-emerald-900/70 mb-6">
+                <button type="button" id="btn-mode-login" onclick="switchAuthTab('login')" class="py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-emerald-800 text-white shadow transition cursor-pointer">
+                    تسجيل الدخول
+                </button>
+                <button type="button" id="btn-mode-register" onclick="switchAuthTab('register')" class="py-2.5 text-xs sm:text-sm font-bold rounded-xl text-stone-400 hover:text-white transition cursor-pointer">
+                    إنشاء حساب جديد
+                </button>
+            </div>
+
+            <!-- نموذج تسجيل الدخول -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-stone-300 mb-1.5">البريد الإلكتروني أو المعرّف (@handle)</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user-check absolute right-3.5 top-3.5 text-stone-500"></i>
+                        <input type="text" id="login-identifier" required placeholder="name@example.com أو @your_account" class="w-full pr-10 pl-4 py-2.5 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-400 transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-300 mb-1.5">كلمة المرور</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute right-3.5 top-3.5 text-stone-500"></i>
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full pr-10 pl-4 py-2.5 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-400 transition">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                    <span>دخول إلى المنصة</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </form>
+
+            <!-- نموذج إنشاء حساب جديد -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-300 mb-1">الاسم الكامل *</label>
+                        <input type="text" id="reg-name" required placeholder="مثال: أحمد المنصور" class="w-full px-3.5 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-300 mb-1">معرّف الحساب (@handle) *</label>
+                        <input type="text" id="reg-handle" required dir="ltr" placeholder="@islamic_page" class="w-full px-3.5 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white text-right placeholder-stone-500 focus:outline-none focus:border-amber-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-300 mb-1">البريد الإلكتروني *</label>
+                    <input type="email" id="reg-email" required placeholder="member@group.com" class="w-full px-3.5 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-300 mb-1">الدور / التخصص *</label>
+                        <select id="reg-role" required class="w-full px-3 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400">
+                            <option value="تلاوات">تلاوات</option>
+                            <option value="تصميم ومونتاج">تصميم ومونتاج</option>
+                            <option value="فوائد ونصوص">فوائد ونصوص</option>
+                            <option value="إدارة">إدارة</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-300 mb-1">كلمة المرور *</label>
+                        <input type="password" id="reg-password" required minlength="4" placeholder="4 أحرف على الأقل" class="w-full px-3.5 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-300 mb-1">رابط الحساب أو الصفحة (اختياري)</label>
+                    <input type="url" id="reg-link" dir="ltr" placeholder="https://instagram.com/your_account" class="w-full px-3.5 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-xs text-white text-left placeholder-stone-500 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span>إنشاء الحساب وحفظه</span>
+                </button>
+            </form>
+
+            <!-- وصول محلي سريع لعضو الجروب -->
+            <div class="mt-5 pt-4 border-t border-emerald-900/70 flex flex-col sm:flex-row items-center justify-between gap-2">
+                <button type="button" onclick="quickLocalMemberLogin()" class="w-full sm:w-auto flex-1 py-2.5 px-4 bg-[#172922] hover:bg-[#1f372e] text-amber-300 border border-amber-500/30 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>دخول سريع كـ عضو محلي</span>
+                </button>
+                <button type="button" onclick="openFirebaseModal()" class="w-full sm:w-auto py-2.5 px-3.5 bg-[#0b1411] hover:bg-emerald-950 text-emerald-300 border border-emerald-800/70 text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-cloud"></i>
+                    <span>إعداد Firebase</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. واجهة التطبيق الرئيسية (Main Application Shell)                     -->
+    <!-- ===================================================================== -->
+    <div id="app-shell" class="hidden flex-col min-h-screen">
+
+        <!-- الشريط العلوي -->
+        <header class="sticky top-0 z-40 bg-[#071410]/95 backdrop-blur-md border-b border-emerald-900/70 shadow-xl">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+
+                    <!-- الشعار ووضع التخزين -->
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 bg-gradient-to-tr from-emerald-900 to-emerald-700 rounded-xl flex items-center justify-center border border-amber-400/70 shrink-0">
+                            <i class="fa-solid fa-kaaba text-lg sm:text-xl text-amber-300"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight">
+                                    منصة جروب الحسابات الدينية
+                                </h1>
+                                <span id="storage-mode-badge" onclick="openFirebaseModal()" title="اضغط لإدارة وضع التخزين أو الربط مع Firebase" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-900/90 text-emerald-300 border border-emerald-700/70 cursor-pointer hover:border-amber-400 transition">
+                                    تخزين محلي دائم
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-stone-400 hidden sm:block">IndexedDB للملفات + localStorage للبيانات + نسخ احتياطي JSON</p>
+                        </div>
+                    </div>
+
+                    <!-- مؤشر المتواجدين الآن -->
+                    <div class="flex items-center gap-2 bg-[#10221b] border border-emerald-800/70 px-3.5 py-1.5 rounded-full order-3 lg:order-2 w-full lg:w-auto justify-center">
+                        <span class="relative flex h-2.5 w-2.5 live-indicator">
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+                        </span>
+                        <span class="text-xs sm:text-sm font-semibold text-emerald-100">
+                            المتواجدون الآن: <strong class="online-count-text text-amber-300 font-extrabold">1</strong>
+                        </span>
+                    </div>
+
+                    <!-- أزرار الإجراءات وحساب المستخدم -->
+                    <div class="flex items-center gap-2 order-2 lg:order-3">
+                        <button onclick="openUploadModal()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>+ رفع محتوى</span>
+                        </button>
+
+                        <button onclick="openBackupModal()" title="نسخ احتياطي واستعادة JSON" class="p-2.5 bg-[#12221c] hover:bg-[#192f26] text-emerald-200 hover:text-amber-300 rounded-xl border border-emerald-800/70 transition cursor-pointer">
+                            <i class="fa-solid fa-database"></i>
+                        </button>
+
+                        <button onclick="openFirebaseModal()" title="إعداد Firebase (مزامنة حية بين الأعضاء)" class="p-2.5 bg-[#12221c] hover:bg-[#192f26] text-emerald-200 hover:text-amber-300 rounded-xl border border-emerald-800/70 transition cursor-pointer">
+                            <i class="fa-solid fa-cloud"></i>
+                        </button>
+
+                        <!-- شارة المستخدم الحالي -->
+                        <div class="hidden md:flex items-center gap-2.5 bg-[#11211b] px-3 py-1.5 rounded-xl border border-emerald-800/70">
+                            <div id="nav-user-initial" class="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-400/60 flex items-center justify-center text-amber-300 font-bold text-sm">
+                                ع
+                            </div>
+                            <div class="text-right leading-tight">
+                                <div id="nav-user-name" class="text-xs font-bold text-white">عضو الجروب</div>
+                                <div id="nav-user-role" class="text-[10px] text-amber-300">تلاوات</div>
+                            </div>
+                        </div>
+
+                        <button onclick="handleLogout()" title="تسجيل الخروج" class="p-2.5 bg-[#12221c] hover:bg-red-950/90 text-stone-300 hover:text-red-300 rounded-xl border border-emerald-800/70 transition cursor-pointer">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شريط التنقل بين الأقسام -->
+            <div class="bg-[#0b1b15] border-t border-emerald-900/50">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3 overflow-x-auto no-scrollbar">
+                    <div class="flex items-center gap-2">
+                        <button id="tab-library" onclick="switchMainTab('library')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white shadow transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
+                            <i class="fa-solid fa-photo-film"></i>
+                            <span>مكتبة المحتوى (<span id="count-library">0</span>)</span>
+                        </button>
+                        <button id="tab-directory" onclick="switchMainTab('directory')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-stone-300 hover:text-white hover:bg-[#132920] transition flex items-center gap-2 whitespace-nowrap cursor-pointer">
+                            <i class="fa-solid fa-users-rectangle"></i>
+                            <span>دليل الحسابات والصفحات (<span id="count-directory">0</span>)</span>
+                        </button>
+                    </div>
+
+                    <div class="hidden sm:flex items-center gap-3 text-[11px] text-stone-400">
+                        <span><i class="fa-solid fa-hard-drive text-emerald-400 ml-1"></i>الملفات محفوظة في المتصفح (IndexedDB)</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ================================================================= -->
+        <!-- القسم الأول: مكتبة المحتوى (Content Library)                        -->
+        <!-- ================================================================= -->
+        <main id="view-library" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+
+            <!-- شريط البحث والتصنيفات -->
+            <div class="bg-[#111d18] rounded-2xl shadow-lg border border-emerald-900/70 p-4 mb-6 space-y-4">
+                <div class="flex flex-col md:flex-row gap-3">
+                    <div class="relative flex-grow">
+                        <i class="fa-solid fa-magnifying-glass absolute right-4 top-3.5 text-stone-400"></i>
+                        <input type="text" id="search-input" oninput="renderLibrary()" placeholder="ابحث بالعنوان، الوسم (#)، المصدر، القارئ، أو النص..." class="w-full pr-11 pl-4 py-2.5 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-400 transition">
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <label for="topic-filter" class="text-xs font-bold text-stone-300 whitespace-nowrap">المجال:</label>
+                        <select id="topic-filter" onchange="renderLibrary()" class="bg-[#0b1411] border border-emerald-900/80 text-white text-xs sm:text-sm font-semibold rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-amber-400 cursor-pointer">
+                            <option value="all">جميع المجالات</option>
+                            <option value="قرآن كريم">قرآن كريم</option>
+                            <option value="أذكار">أذكار</option>
+                            <option value="أحاديث">أحاديث</option>
+                            <option value="مواعظ">مواعظ</option>
+                            <option value="سيرة وعبر">سيرة وعبر</option>
+                            <option value="فوائد عامة">فوائد عامة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- تبويبات التصنيف المطلوبة -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                    <button onclick="setCategoryFilter('all')" data-cat="all" class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-amber-600 text-white shadow cursor-pointer">
+                        الكل
+                    </button>
+                    <button onclick="setCategoryFilter('video')" data-cat="video" class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#0b1411] text-stone-300 hover:text-white border border-emerald-900/70 cursor-pointer">
+                        <i class="fa-solid fa-video ml-1.5 text-amber-400"></i>فيديوهات
+                    </button>
+                    <button onclick="setCategoryFilter('image')" data-cat="image" class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#0b1411] text-stone-300 hover:text-white border border-emerald-900/70 cursor-pointer">
+                        <i class="fa-solid fa-image ml-1.5 text-emerald-400"></i>صور وتصاميم
+                    </button>
+                    <button onclick="setCategoryFilter('audio')" data-cat="audio" class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#0b1411] text-stone-300 hover:text-white border border-emerald-900/70 cursor-pointer">
+                        <i class="fa-solid fa-headphones ml-1.5 text-teal-400"></i>صوتيات
+                    </button>
+                    <button onclick="setCategoryFilter('text')" data-cat="text" class="cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#0b1411] text-stone-300 hover:text-white border border-emerald-900/70 cursor-pointer">
+                        <i class="fa-solid fa-file-lines ml-1.5 text-amber-300"></i>نصوص وسكربتات
+                    </button>
+                </div>
+            </div>
+
+            <!-- شبكة البطاقات -->
+            <div id="library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <!-- حالة المكتبة الفارغة -->
+            <div id="library-empty" class="hidden text-center py-16 px-4 bg-[#111d18] rounded-3xl border border-dashed border-emerald-800/70">
+                <div class="w-16 h-16 bg-emerald-950 text-amber-400 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl border border-emerald-800/70">
+                    <i class="fa-solid fa-folder-plus"></i>
+                </div>
+                <h3 id="library-empty-title" class="text-lg font-bold text-white">المكتبة فارغة حالياً</h3>
+                <p id="library-empty-desc" class="text-xs sm:text-sm text-stone-400 mt-1 mb-5 max-w-md mx-auto">ارفع أول فيديو أو تصميم أو صوت أو نص وسكربت ليُحفظ بشكل دائم ويكون متاحاً للتحميل المباشر.</p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button onclick="openUploadModal()" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold rounded-xl shadow transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>+ رفع محتوى الآن</span>
+                    </button>
+                    <button id="btn-reset-filters" onclick="resetLibraryFilters()" class="hidden px-5 py-2.5 bg-[#1a2c25] hover:bg-[#223930] text-stone-200 text-xs sm:text-sm font-bold rounded-xl transition cursor-pointer">
+                        إعادة ضبط البحث والفلاتر
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- ================================================================= -->
+        <!-- القسم الثاني: دليل الحسابات والصفحات (Accounts Directory)          -->
+        <!-- ================================================================= -->
+        <section id="view-directory" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+            <div class="bg-[#111d18] rounded-2xl shadow-lg border border-emerald-900/70 p-5 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white">دليل الحسابات والصفحات المشاركة</h2>
+                    <p class="text-xs sm:text-sm text-stone-400 mt-0.5">يبدأ الدليل نظيفاً بدون أي حسابات وهمية؛ أضف حسابات وصفحات الجروب الحقيقية هنا.</p>
+                </div>
+                <button onclick="openDirectoryModal()" class="w-full sm:w-auto px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm rounded-xl shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>+ إضافة حساب / صفحة</span>
+                </button>
+            </div>
+
+            <div id="directory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+            <!-- حالة الدليل الفارغ -->
+            <div id="directory-empty" class="hidden text-center py-16 px-4 bg-[#111d18] rounded-3xl border border-dashed border-emerald-800/70">
+                <div class="w-16 h-16 bg-emerald-950 text-emerald-400 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl border border-emerald-800/70">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white">لا توجد حسابات أو صفحات في الدليل بعد</h3>
+                <p class="text-xs sm:text-sm text-stone-400 mt-1 mb-5 max-w-md mx-auto">أضف حسابات الأعضاء والصفحات الحقيقية لتنسيق النشر المشترك وتبادل الدعم بين المنصات.</p>
+                <button onclick="openDirectoryModal()" class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold rounded-xl shadow transition inline-flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>+ إضافة حساب / صفحة</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- التذييل -->
+        <footer class="bg-[#071410] border-t border-emerald-900/60 py-5 px-4 mt-12">
+            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-400">
+                <div class="flex items-center gap-2 font-bold text-emerald-200">
+                    <i class="fa-solid fa-kaaba text-amber-400"></i>
+                    <span>منصة جروب الحسابات الدينية — حفظ محلي دائم ودعم سحابي</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="openBackupModal()" class="text-amber-300 hover:underline font-bold cursor-pointer">نسخ احتياطي / استعادة JSON</button>
+                    <span>•</span>
+                    <button onclick="openFirebaseModal()" class="text-emerald-300 hover:underline font-bold cursor-pointer">إعداد Firebase</button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4. نافذة رفع محتوى / ملف جديد (Upload Modal)                         -->
+    <!-- ===================================================================== -->
+    <div id="upload-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-[#111d18] w-full max-w-xl rounded-3xl shadow-2xl border border-emerald-800/80 overflow-hidden my-auto">
+            <div class="bg-[#0a1511] text-white px-6 py-4 flex items-center justify-between border-b border-emerald-900/80">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-cloud-arrow-up text-amber-400 text-lg"></i>
+                    <h3 class="font-bold text-base sm:text-lg">رفع محتوى أو ملف جديد</h3>
+                </div>
+                <button onclick="closeUploadModal()" class="w-8 h-8 rounded-full bg-[#172822] hover:bg-red-700 text-stone-200 flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="upload-form" onsubmit="handleUploadSubmit(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+
+                <!-- نوع التصنيف -->
+                <div>
+                    <label class="block text-xs font-bold text-stone-300 mb-1.5">التصنيف *</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="upCategory" value="video" checked onchange="toggleUploadFileBox()" class="peer sr-only">
+                            <div class="p-2.5 text-center rounded-xl border border-emerald-900/80 bg-[#0b1411] peer-checked:border-amber-400 peer-checked:bg-emerald-950 text-xs font-bold transition">
+                                <i class="fa-solid fa-video block text-base mb-1 text-amber-400"></i>فيديو
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="upCategory" value="image" onchange="toggleUploadFileBox()" class="peer sr-only">
+                            <div class="p-2.5 text-center rounded-xl border border-emerald-900/80 bg-[#0b1411] peer-checked:border-amber-400 peer-checked:bg-emerald-950 text-xs font-bold transition">
+                                <i class="fa-solid fa-image block text-base mb-1 text-emerald-400"></i>صورة / تصميم
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="upCategory" value="audio" onchange="toggleUploadFileBox()" class="peer sr-only">
+                            <div class="p-2.5 text-center rounded-xl border border-emerald-900/80 bg-[#0b1411] peer-checked:border-amber-400 peer-checked:bg-emerald-950 text-xs font-bold transition">
+                                <i class="fa-solid fa-headphones block text-base mb-1 text-teal-400"></i>صوتيات
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="upCategory" value="text" onchange="toggleUploadFileBox()" class="peer sr-only">
+                            <div class="p-2.5 text-center rounded-xl border border-emerald-900/80 bg-[#0b1411] peer-checked:border-amber-400 peer-checked:bg-emerald-950 text-xs font-bold transition">
+                                <i class="fa-solid fa-file-lines block text-base mb-1 text-amber-300"></i>نص / سكربت
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- العنوان والمجال -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-stone-300 mb-1">العنوان *</label>
+                        <input type="text" id="up-title" required placeholder="مثال: تلاوة خاشعة من سورة الرحمن" class="w-full px-3.5 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-300 mb-1">المجال *</label>
+                        <select id="up-topic" required class="w-full px-3 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400">
+                            <option value="قرآن كريم">قرآن كريم</option>
+                            <option value="أذكار">أذكار</option>
+                            <option value="أحاديث">أحاديث</option>
+                            <option value="مواعظ">مواعظ</option>
+                            <option value="سيرة وعبر">سيرة وعبر</option>
+                            <option value="فوائد عامة">فوائد عامة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- المصدر / التوثيق -->
+                <div>
+                    <label class="block text-xs font-bold text-stone-300 mb-1">المصدر / التوثيق (رقم الآية، تخريج الحديث، أو اسم القارئ) *</label>
+                    <input type="text" id="up-source" required placeholder="مثال: سورة الرحمن (1-13) - القارئ..." class="w-full px-3.5 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <!-- رفع الملف الفعلي أو رابط خارجي -->
+                <div id="upload-file-box" class="bg-[#0b1612] border border-emerald-800/70 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-200">رفع ملف حقيقي من الجهاز (يُحفظ في IndexedDB):</span>
+                        <span class="text-[11px] text-stone-400">يبقى بعد التحديث</span>
+                    </div>
+
+                    <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-emerald-700/80 hover:border-amber-400 rounded-xl cursor-pointer bg-[#10201a] transition px-3 text-center">
+                        <i class="fa-solid fa-file-arrow-up text-2xl text-amber-400 mb-1"></i>
+                        <span id="upload-file-label" class="text-xs font-bold text-stone-300">اختر ملفاً (MP4, WebM, PNG, JPG, WebP, MP3, WAV, TXT, JSON)</span>
+                        <input type="file" id="up-file-input" accept="video/mp4,video/webm,video/*,image/png,image/jpeg,image/webp,image/*,audio/mpeg,audio/wav,audio/*,text/plain,application/json,.txt,.json" onchange="handleUploadFileChange(event)" class="hidden">
+                    </label>
+
+                    <div class="relative flex items-center">
+                        <div class="flex-grow border-t border-emerald-900/80"></div>
+                        <span class="flex-shrink mx-3 text-[11px] font-bold text-stone-500">أو رابط خارجي مباشر</span>
+                        <div class="flex-grow border-t border-emerald-900/80"></div>
+                    </div>
+
+                    <input type="url" id="up-external-url" dir="ltr" placeholder="https://example.com/media-file.mp4" class="w-full px-3.5 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-xs text-white text-left placeholder-stone-500 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <!-- الوصف والهاشتاغات أو النص الكامل -->
+                <div>
+                    <label id="up-caption-label" class="block text-xs font-bold text-stone-300 mb-1">الوصف والهاشتاغات الجاهزة للنسخ *</label>
+                    <textarea id="up-caption" rows="4" required placeholder="اكتب النص أو الوصف والهاشتاغات المناسبة للنشر..." class="w-full px-3.5 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-400"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2 border-t border-emerald-900/70">
+                    <button type="button" onclick="closeUploadModal()" class="px-5 py-2.5 bg-[#182822] hover:bg-[#21372f] text-stone-200 font-bold text-xs sm:text-sm rounded-xl transition cursor-pointer">
+                        إلغاء
+                    </button>
+                    <button type="submit" id="btn-submit-upload" class="px-6 py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-check"></i>
+                        <span>حفظ ونشر في المكتبة</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 5. نافذة إضافة حساب أو صفحة للدليل (Directory Modal)                 -->
+    <!-- ===================================================================== -->
+    <div id="directory-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-[#111d18] w-full max-w-lg rounded-3xl shadow-2xl border border-emerald-800/80 overflow-hidden my-auto">
+            <div class="bg-[#0a1511] text-white px-6 py-4 flex items-center justify-between border-b border-emerald-900/80">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-user-plus text-amber-400 text-lg"></i>
+                    <h3 class="font-bold text-base sm:text-lg">إضافة حساب أو صفحة للجروب</h3>
+                </div>
+                <button onclick="closeDirectoryModal()" class="w-8 h-8 rounded-full bg-[#172822] hover:bg-red-700 text-stone-200 flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="directory-form" onsubmit="handleDirectorySubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-stone-300 mb-1">اسم الحساب أو الصفحة *</label>
+                    <input type="text" id="dir-name" required placeholder="مثال: صفحة نور القرآن" class="w-full px-3.5 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white placeholder-stone-500 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-300 mb-1">المنصة *</label>
+                        <select id="dir-platform" required class="w-full px-3 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400">
+                            <option value="إنستغرام">إنستغرام</option>
+                            <option value="تيك توك">تيك توك</option>
+                            <option value="يوتيوب">يوتيوب</option>
+                            <option value="تيليغرام">تيليغرام</option>
+                            <option value="فيسبوك">فيسبوك</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-300 mb-1">التخصص *</label>
+                        <select id="dir-specialty" required class="w-full px-3 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400">
+                            <option value="تلاوات">تلاوات</option>
+                            <option value="تصميم ومونتاج">تصميم ومونتاج</option>
+                            <option value="فوائد ونصوص">فوائد ونصوص</option>
+                            <option value="إدارة">إدارة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-300 mb-1">رابط الحساب أو الصفحة *</label>
+                    <input type="url" id="dir-url" required dir="ltr" placeholder="https://www.instagram.com/your_page/" class="w-full px-3.5 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-xs text-white text-left placeholder-stone-500 focus:outline-none focus:border-amber-400">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-300 mb-1">حالة التعاون *</label>
+                    <select id="dir-status" required class="w-full px-3 py-2 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400">
+                        <option value="متاح للتعاون">متاح للتعاون</option>
+                        <option value="مشغول حالياً">مشغول حالياً</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2 border-t border-emerald-900/70">
+                    <button type="button" onclick="closeDirectoryModal()" class="px-5 py-2.5 bg-[#182822] hover:bg-[#21372f] text-stone-200 font-bold text-xs sm:text-sm rounded-xl transition cursor-pointer">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm rounded-xl shadow transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-check"></i>
+                        <span>حفظ في الدليل</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 6. نافذة النسخ الاحتياطي والاستعادة JSON (Backup & Restore Modal)    -->
+    <!-- ===================================================================== -->
+    <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-[#111d18] w-full max-w-xl rounded-3xl shadow-2xl border border-emerald-800/80 overflow-hidden my-auto">
+            <div class="bg-[#0a1511] text-white px-6 py-4 flex items-center justify-between border-b border-emerald-900/80">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-database text-amber-400 text-lg"></i>
+                    <h3 class="font-bold text-base sm:text-lg">النسخ الاحتياطي والاستعادة (JSON)</h3>
+                </div>
+                <button onclick="closeBackupModal()" class="w-8 h-8 rounded-full bg-[#172822] hover:bg-red-700 text-stone-200 flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div class="bg-[#0b1612] border border-emerald-800/60 rounded-2xl p-4 text-xs text-stone-300 leading-relaxed space-y-1.5">
+                    <p class="font-bold text-emerald-300"><i class="fa-solid fa-shield-halved ml-1"></i>كيف يتم حفظ بياناتك؟</p>
+                    <p>• تُحفظ الحسابات، دليل الصفحات، بيانات المنشورات، وإعدادات Firebase في <code class="text-amber-300">localStorage</code>.</p>
+                    <p>• تُحفظ الملفات المرفوعة فعلياً (فيديوهات، صور، صوتيات، نصوص) في <code class="text-amber-300">IndexedDB</code> لكي تبقى متاحة للتحميل بعد التحديث.</p>
+                    <p>• يمكنك تصدير نسخة احتياطية كاملة بصيغة <code class="text-amber-300">.json</code> (شاملة للملفات المرفوعة) واستعادتها في أي وقت أو على جهاز آخر.</p>
+                </div>
+
+                <!-- تصدير نسخة احتياطية -->
+                <div class="bg-[#14231d] border border-emerald-900/70 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div>
+                        <h4 class="text-sm font-bold text-white">تصدير نسخة احتياطية كاملة (.json)</h4>
+                        <p class="text-xs text-stone-400">تحميل ملف JSON يحتوي على الحسابات والدليل والمحتوى والملفات.</p>
+                    </div>
+                    <button onclick="exportFullBackupJSON()" class="w-full sm:w-auto px-4 py-2.5 bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+                        <i class="fa-solid fa-file-export"></i>
+                        <span>تصدير JSON</span>
+                    </button>
+                </div>
+
+                <!-- استيراد نسخة احتياطية -->
+                <div class="bg-[#14231d] border border-emerald-900/70 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div>
+                        <h4 class="text-sm font-bold text-white">استيراد نسخة احتياطية (.json)</h4>
+                        <p class="text-xs text-stone-400">استعادة البيانات والملفات من ملف JSON محفوظ مسبقاً.</p>
+                    </div>
+                    <label class="w-full sm:w-auto px-4 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-2 shrink-0 cursor-pointer">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span>اختيار ملف JSON</span>
+                        <input type="file" id="import-json-input" accept="application/json,.json" onchange="importFullBackupJSON(event)" class="hidden">
+                    </label>
+                </div>
+
+                <!-- مسح البيانات المحلية -->
+                <div class="pt-3 border-t border-emerald-900/70 flex items-center justify-between gap-3">
+                    <span class="text-xs text-stone-400">إعادة ضبط التخزين المحلي بالكامل:</span>
+                    <button onclick="wipeAllLocalStorageAndDB()" class="px-4 py-2 bg-red-950/80 hover:bg-red-800 text-red-200 border border-red-800/60 font-bold text-xs rounded-xl transition cursor-pointer">
+                        <i class="fa-solid fa-trash-can ml-1"></i>مسح جميع البيانات المحلية
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 7. نافذة إعداد Firebase للمزامنة الحية (Firebase Integration Modal)   -->
+    <!-- ===================================================================== -->
+    <div id="firebase-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-[#111d18] w-full max-w-2xl rounded-3xl shadow-2xl border border-emerald-800/80 overflow-hidden my-auto">
+            <div class="bg-[#0a1511] text-white px-6 py-4 flex items-center justify-between border-b border-emerald-900/80">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-cloud text-amber-400 text-lg"></i>
+                    <h3 class="font-bold text-base sm:text-lg">إعداد Firebase (مزامنة حية بين الأعضاء)</h3>
+                </div>
+                <button onclick="closeFirebaseModal()" class="w-8 h-8 rounded-full bg-[#172822] hover:bg-red-700 text-stone-200 flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+                    يعمل الموقع الآن في <strong class="text-amber-300">وضع الحفظ المحلي الدائم</strong>. إذا أردت تفعيل <strong class="text-emerald-300">المزامنة السحابية الحية</strong> وعداد المتواجدين الآن بين جميع أعضاء الجروب عبر الأجهزة، الصق كائن إعدادات مشروع Firebase هنا:
+                </p>
+
+                <div>
+                    <label class="block text-xs font-bold text-stone-300 mb-1.5">كائن إعدادات Firebase (JSON أو JavaScript Object)</label>
+                    <textarea id="firebase-config-input" rows="8" dir="ltr" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-project.firebaseapp.com",
+  "databaseURL": "https://your-project-default-rtdb.firebaseio.com",
+  "projectId": "your-project-id",
+  "storageBucket": "your-project.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}' class="w-full px-3.5 py-2.5 bg-[#0b1411] border border-emerald-900/80 rounded-xl text-xs font-mono text-emerald-200 text-left placeholder-stone-600 focus:outline-none focus:border-amber-400"></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-emerald-900/70">
+                    <button type="button" onclick="disableFirebaseMode()" class="px-4 py-2.5 bg-[#182822] hover:bg-[#223930] text-stone-300 font-bold text-xs rounded-xl transition cursor-pointer">
+                        العودة للوضع المحلي فقط
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeFirebaseModal()" class="px-4 py-2.5 bg-[#182822] hover:bg-[#223930] text-stone-200 font-bold text-xs rounded-xl transition cursor-pointer">
+                            إغلاق
+                        </button>
+                        <button type="button" onclick="saveAndActivateFirebase()" class="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow transition flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-plug-circle-check"></i>
+                            <span>حفظ وتفعيل Firebase</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 8. نافذة معاينة الصور المكبّرة (Image Lightbox)                        -->
+    <!-- ===================================================================== -->
+    <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+        <div onclick="event.stopPropagation()" class="relative max-w-3xl w-full bg-[#111d18] rounded-3xl overflow-hidden shadow-2xl border border-emerald-800/70">
+            <div class="flex items-center justify-between px-5 py-3.5 bg-[#0a1511] text-white border-b border-emerald-900/70">
+                <h4 id="lightbox-title" class="font-bold text-sm truncate">معاينة الصورة</h4>
+                <button onclick="closeLightbox()" class="w-8 h-8 rounded-full bg-[#172822] hover:bg-red-700 flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="bg-black flex items-center justify-center max-h-[72vh] overflow-hidden">
+                <img id="lightbox-img" src="" alt="معاينة" class="max-h-[72vh] w-auto object-contain">
+            </div>
+            <div class="p-4 bg-[#111d18] flex items-center justify-between gap-3">
+                <span id="lightbox-source" class="text-xs font-bold text-emerald-300 truncate"></span>
+                <button id="lightbox-download-btn" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shrink-0 cursor-pointer">
+                    <i class="fa-solid fa-download"></i>
+                    <span>تحميل الملف</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 9. المنطق البرمجي الكامل: IndexedDB + localStorage + JSON + Firebase -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_KEYS = {
+            ACCOUNTS: 'rg_platform_accounts_v2',
+            SESSION: 'rg_platform_session_v2',
+            ITEMS: 'rg_platform_items_v2',
+            DIRECTORY: 'rg_platform_directory_v2',
+            FIREBASE_CONFIG: 'rg_platform_firebase_config_v2',
+            PRESENCE_HEARTBEATS: 'rg_platform_presence_heartbeats_v2'
+        };
+
+        const DB_NAME = 'ReligiousGroupMediaDB_v2';
+        const DB_VERSION = 1;
+        const MEDIA_STORE_NAME = 'uploaded_files';
+
+        const tabId = 'tab_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        const broadcastChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('rg_platform_channel_v2') : null;
+
+        let dbInstance = null;
+        let currentUser = null;
+        let accountsList = [];
+        let libraryItems = [];
+        let directoryItems = [];
+        let activeCategory = 'all';
+        let selectedFileForUpload = null;
+
+        // كائنات URL مؤقتة للجلسة الحالية يتم إنشاؤها من IndexedDB Blobs
+        const runtimeObjectURLs = new Map();
+
+        // مراجع Firebase عند التفعيل
+        let firebaseEnabled = false;
+        let firebaseAuth = null;
+        let firebaseDb = null;
+        let firebaseRtdb = null;
+
+        // =====================================================================
+        // التهيئة العامة عند تحميل الصفحة
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                dbInstance = await openMediaIndexedDB();
+            } catch (err) {
+                console.warn('تعذر فتح IndexedDB، سيتم الاعتماد على localStorage/الذاكرة:', err);
+            }
+
+            loadPersistentState();
+            setupPresenceSystem();
+            tryAutoInitFirebaseFromSavedConfig();
+            checkSessionAndRender();
+
+            // الاستماع لتحديثات التبويبات الأخرى لنفس المتصفح
+            window.addEventListener('storage', (event) => {
+                if (event.key === STORAGE_KEYS.ITEMS || event.key === STORAGE_KEYS.DIRECTORY || event.key === STORAGE_KEYS.ACCOUNTS) {
+                    loadPersistentState();
+                    renderLibrary();
+                    renderDirectory();
+                }
+                if (event.key === STORAGE_KEYS.PRESENCE_HEARTBEATS) {
+                    computeLocalPresenceCount();
+                }
+            });
+
+            if (broadcastChannel) {
+                broadcastChannel.onmessage = (event) => {
+                    if (event.data && event.data.type === 'DATA_UPDATED') {
+                        loadPersistentState();
+                        renderLibrary();
+                        renderDirectory();
+                    }
+                    if (event.data && event.data.type === 'PRESENCE_PING') {
+                        computeLocalPresenceCount();
+                    }
+                };
+            }
+
+            window.addEventListener('beforeunload', () => {
+                removeCurrentTabHeartbeat();
+                revokeAllRuntimeURLs();
+            });
+        });
+
+        function notifyOtherTabs() {
+            if (broadcastChannel) {
+                broadcastChannel.postMessage({ type: 'DATA_UPDATED' });
+            }
+        }
+
+        function revokeAllRuntimeURLs() {
+            runtimeObjectURLs.forEach((url) => URL.revokeObjectURL(url));
+            runtimeObjectURLs.clear();
+        }
+
+        // =====================================================================
+        // طبقة IndexedDB لحفظ الملفات الحقيقية (فيديوهات، صور، صوتيات، نصوص)
+        // =====================================================================
+        function openMediaIndexedDB() {
+            return new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) {
+                    reject(new Error('IndexedDB غير مدعوم في هذا المتصفح'));
+                    return;
+                }
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(MEDIA_STORE_NAME)) {
+                        db.createObjectStore(MEDIA_STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = (e) => resolve(e.target.result);
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        async function saveFileToIndexedDB(id, file) {
+            if (!dbInstance || !file) return false;
+            return new Promise((resolve, reject) => {
+                const tx = dbInstance.transaction(MEDIA_STORE_NAME, 'readwrite');
+                const store = tx.objectStore(MEDIA_STORE_NAME);
+                const record = {
+                    id,
+                    fileName: file.name,
+                    mimeType: file.type || 'application/octet-stream',
+                    size: file.size || 0,
+                    blob: file,
+                    savedAt: Date.now()
+                };
+                const req = store.put(record);
+                req.onsuccess = () => resolve(true);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function getFileRecordFromIndexedDB(id) {
+            if (!dbInstance || !id) return null;
+            return new Promise((resolve) => {
+                try {
+                    const tx = dbInstance.transaction(MEDIA_STORE_NAME, 'readonly');
+                    const store = tx.objectStore(MEDIA_STORE_NAME);
+                    const req = store.get(id);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
+        async function deleteFileFromIndexedDB(id) {
+            if (!dbInstance || !id) return;
+            return new Promise((resolve) => {
+                try {
+                    const tx = dbInstance.transaction(MEDIA_STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(MEDIA_STORE_NAME);
+                    const req = store.delete(id);
+                    req.onsuccess = () => resolve(true);
+                    req.onerror = () => resolve(false);
+                } catch (e) {
+                    resolve(false);
+                }
+            });
+        }
+
+        async function clearAllIndexedDBFiles() {
+            if (!dbInstance) return;
+            return new Promise((resolve) => {
+                try {
+                    const tx = dbInstance.transaction(MEDIA_STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(MEDIA_STORE_NAME);
+                    const req = store.clear();
+                    req.onsuccess = () => resolve(true);
+                    req.onerror = () => resolve(false);
+                } catch (e) {
+                    resolve(false);
+                }
+            });
+        }
+
+        // =====================================================================
+        // طبقة التخزين الدائم عبر localStorage مع معالجة آمنة للأخطاء
+        // =====================================================================
+        function safeLocalStorageGet(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function safeLocalStorageSet(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+                return true;
+            } catch (e) {
+                console.warn('تعذر الكتابة في localStorage للمفتاح:', key, e);
+                return false;
+            }
+        }
+
+        function loadPersistentState() {
+            accountsList = safeLocalStorageGet(STORAGE_KEYS.ACCOUNTS, []);
+            libraryItems = safeLocalStorageGet(STORAGE_KEYS.ITEMS, []);
+            directoryItems = safeLocalStorageGet(STORAGE_KEYS.DIRECTORY, []);
+        }
+
+        function persistAccounts() {
+            safeLocalStorageSet(STORAGE_KEYS.ACCOUNTS, accountsList);
+            notifyOtherTabs();
+        }
+
+        function persistLibraryItems() {
+            // عدم حفظ أي روابط blob مؤقتة في localStorage لأنها تُعاد توليدها من IndexedDB
+            const cleanItems = libraryItems.map(item => {
+                if (item.url && item.url.startsWith('blob:')) {
+                    return { ...item, url: '' };
+                }
+                return item;
+            });
+            safeLocalStorageSet(STORAGE_KEYS.ITEMS, cleanItems);
+            notifyOtherTabs();
+        }
+
+        function persistDirectoryItems() {
+            safeLocalStorageSet(STORAGE_KEYS.DIRECTORY, directoryItems);
+            notifyOtherTabs();
+        }
+
+        // =====================================================================
+        // 1. نظام تسجيل الدخول وإنشاء الحسابات
+        // =====================================================================
+        function checkSessionAndRender() {
+            const savedSession = safeLocalStorageGet(STORAGE_KEYS.SESSION, null);
+            if (savedSession) {
+                currentUser = savedSession;
+                showMainApp();
+            } else {
+                showAuthView();
+            }
+        }
+
+        function switchAuthTab(mode) {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const btnLogin = document.getElementById('btn-mode-login');
+            const btnRegister = document.getElementById('btn-mode-register');
+
+            if (mode === 'login') {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                btnLogin.className = 'py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-emerald-800 text-white shadow transition cursor-pointer';
+                btnRegister.className = 'py-2.5 text-xs sm:text-sm font-bold rounded-xl text-stone-400 hover:text-white transition cursor-pointer';
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                btnRegister.className = 'py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-amber-600 text-white shadow transition cursor-pointer';
+                btnLogin.className = 'py-2.5 text-xs sm:text-sm font-bold rounded-xl text-stone-400 hover:text-white transition cursor-pointer';
+            }
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            let handle = document.getElementById('reg-handle').value.trim();
+            const email = document.getElementById('reg-email').value.trim().toLowerCase();
+            const role = document.getElementById('reg-role').value;
+            const password = document.getElementById('reg-password').value;
+            const link = document.getElementById('reg-link').value.trim();
+
+            if (!handle.startsWith('@')) handle = '@' + handle;
+
+            const duplicate = accountsList.some(acc =>
+                acc.email.toLowerCase() === email || acc.handle.toLowerCase() === handle.toLowerCase()
+            );
+            if (duplicate) {
+                showToast('هذا البريد الإلكتروني أو المعرّف مسجل مسبقاً.', 'error');
+                return;
+            }
+
+            const newAccount = {
+                id: 'acc_' + Date.now(),
+                name,
+                handle,
+                email,
+                role,
+                password,
+                link,
+                createdAt: new Date().toISOString()
+            };
+
+            accountsList.unshift(newAccount);
+            persistAccounts();
+
+            // إضافة الحساب تلقائياً إلى دليل الصفحات إذا تم إدخال رابط له
+            if (link) {
+                addAccountToDirectoryIfMissing(newAccount, link);
+            }
+
+            setActiveSession(newAccount);
+            document.getElementById('register-form').reset();
+            showToast(`تم إنشاء حسابك (${name}) وحفظه بنجاح.`, 'success');
+            showMainApp();
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const matched = accountsList.find(acc =>
+                (acc.email.toLowerCase() === identifier || acc.handle.toLowerCase() === identifier) &&
+                acc.password === password
+            );
+
+            if (!matched) {
+                showToast('بيانات الدخول غير صحيحة أو الحساب غير موجود. أنشئ حساباً جديداً أو استخدم الدخول السريع.', 'error');
+                return;
+            }
+
+            setActiveSession(matched);
+            document.getElementById('login-form').reset();
+            showToast(`مرحباً بك، ${matched.name}`, 'success');
+            showMainApp();
+        }
+
+        function quickLocalMemberLogin() {
+            const localMember = {
+                id: 'local_member_' + Date.now(),
+                name: 'عضو الجروب',
+                handle: '@member_local',
+                email: 'member@local.group',
+                role: 'فوائد ونصوص',
+                link: ''
+            };
+            setActiveSession(localMember);
+            showToast('تم الدخول كـ عضو محلي مع حفظ دائم في المتصفح.', 'success');
+            showMainApp();
+        }
+
+        function setActiveSession(account) {
+            currentUser = {
+                id: account.id,
+                name: account.name,
+                handle: account.handle,
+                email: account.email,
+                role: account.role,
+                link: account.link || ''
+            };
+            safeLocalStorageSet(STORAGE_KEYS.SESSION, currentUser);
+            syncPresenceUserInfo();
+        }
+
+        function handleLogout() {
+            try {
+                localStorage.removeItem(STORAGE_KEYS.SESSION);
+            } catch (e) {}
+            currentUser = null;
+            showToast('تم تسجيل الخروج من الجلسة الحالية.', 'info');
+            showAuthView();
+        }
+
+        function addAccountToDirectoryIfMissing(account, url) {
+            const exists = directoryItems.some(d => d.url === url || d.name === account.name);
+            if (!exists) {
+                directoryItems.unshift({
+                    id: 'dir_' + Date.now(),
+                    name: account.name,
+                    platform: inferPlatformFromUrl(url),
+                    specialty: account.role || 'فوائد ونصوص',
+                    url,
+                    status: 'متاح للتعاون',
+                    ownerId: account.id
+                });
+                persistDirectoryItems();
+            }
+        }
+
+        function inferPlatformFromUrl(url) {
+            const lower = (url || '').toLowerCase();
+            if (lower.includes('instagram.com')) return 'إنستغرام';
+            if (lower.includes('tiktok.com')) return 'تيك توك';
+            if (lower.includes('youtube.com') || lower.includes('youtu.be')) return 'يوتيوب';
+            if (lower.includes('t.me') || lower.includes('telegram')) return 'تيليغرام';
+            if (lower.includes('facebook.com')) return 'فيسبوك';
+            return 'إنستغرام';
+        }
+
+        function showAuthView() {
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('flex');
+        }
+
+        function showMainApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            document.getElementById('app-shell').classList.add('flex');
+
+            if (currentUser) {
+                document.getElementById('nav-user-name').textContent = currentUser.name;
+                document.getElementById('nav-user-role').textContent = `${currentUser.role} • ${currentUser.handle}`;
+                document.getElementById('nav-user-initial').textContent = currentUser.name.charAt(0);
+            }
+
+            renderLibrary();
+            renderDirectory();
+        }
+
+        // =====================================================================
+        // 2. عداد المتواجدين الآن (Local Heartbeat + Firebase Realtime Presence)
+        // =====================================================================
+        function setupPresenceSystem() {
+            writeCurrentTabHeartbeat();
+            computeLocalPresenceCount();
+
+            setInterval(() => {
+                writeCurrentTabHeartbeat();
+                computeLocalPresenceCount();
+                if (broadcastChannel) {
+                    broadcastChannel.postMessage({ type: 'PRESENCE_PING' });
+                }
+            }, 5000);
+        }
+
+        function syncPresenceUserInfo() {
+            writeCurrentTabHeartbeat();
+            computeLocalPresenceCount();
+        }
+
+        function writeCurrentTabHeartbeat() {
+            const heartbeats = safeLocalStorageGet(STORAGE_KEYS.PRESENCE_HEARTBEATS, {});
+            heartbeats[tabId] = {
+                lastSeen: Date.now(),
+                userId: currentUser ? currentUser.id : 'guest',
+                name: currentUser ? currentUser.name : 'زائر'
+            };
+            safeLocalStorageSet(STORAGE_KEYS.PRESENCE_HEARTBEATS, heartbeats);
+        }
+
+        function removeCurrentTabHeartbeat() {
+            const heartbeats = safeLocalStorageGet(STORAGE_KEYS.PRESENCE_HEARTBEATS, {});
+            delete heartbeats[tabId];
+            safeLocalStorageSet(STORAGE_KEYS.PRESENCE_HEARTBEATS, heartbeats);
+        }
+
+        function computeLocalPresenceCount() {
+            if (firebaseEnabled) return; // في وضع Firebase يتولى Realtime Database تحديث العدد الحي
+            const now = Date.now();
+            const activeWindowMs = 12000;
+            const heartbeats = safeLocalStorageGet(STORAGE_KEYS.PRESENCE_HEARTBEATS, {});
+            const cleaned = {};
+            let activeCount = 0;
+
+            Object.entries(heartbeats).forEach(([id, entry]) => {
+                if (entry && (now - entry.lastSeen) <= activeWindowMs) {
+                    cleaned[id] = entry;
+                    activeCount++;
+                }
+            });
+
+            safeLocalStorageSet(STORAGE_KEYS.PRESENCE_HEARTBEATS, cleaned);
+            updateOnlineCounterDOM(Math.max(1, activeCount));
+        }
+
+        function updateOnlineCounterDOM(count) {
+            document.querySelectorAll('.online-count-text').forEach(el => {
+                el.textContent = count;
+            });
+        }
+
+        // =====================================================================
+        // 3. التبديل بين مكتبة المحتوى ودليل الحسابات والصفحات
+        // =====================================================================
+        function switchMainTab(tab) {
+            const libView = document.getElementById('view-library');
+            const dirView = document.getElementById('view-directory');
+            const tabLib = document.getElementById('tab-library');
+            const tabDir = document.getElementById('tab-directory');
+
+            if (tab === 'library') {
+                libView.classList.remove('hidden');
+                dirView.classList.add('hidden');
+                tabLib.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white shadow transition flex items-center gap-2 whitespace-nowrap cursor-pointer';
+                tabDir.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-stone-300 hover:text-white hover:bg-[#132920] transition flex items-center gap-2 whitespace-nowrap cursor-pointer';
+            } else {
+                libView.classList.add('hidden');
+                dirView.classList.remove('hidden');
+                tabDir.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white shadow transition flex items-center gap-2 whitespace-nowrap cursor-pointer';
+                tabLib.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-stone-300 hover:text-white hover:bg-[#132920] transition flex items-center gap-2 whitespace-nowrap cursor-pointer';
+            }
+        }
+
+        // =====================================================================
+        // 4. مكتبة المحتوى + رفع الملفات الحقيقية وحفظها في IndexedDB
+        // =====================================================================
+        function setCategoryFilter(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-tab').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-amber-600 text-white shadow cursor-pointer';
+                } else {
+                    btn.className = 'cat-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-[#0b1411] text-stone-300 hover:text-white border border-emerald-900/70 cursor-pointer';
+                }
+            });
+            renderLibrary();
+        }
+
+        function resetLibraryFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('topic-filter').value = 'all';
+            setCategoryFilter('all');
+        }
+
+        async function renderLibrary() {
+            const grid = document.getElementById('library-grid');
+            const emptyBox = document.getElementById('library-empty');
+            const emptyTitle = document.getElementById('library-empty-title');
+            const emptyDesc = document.getElementById('library-empty-desc');
+            const btnReset = document.getElementById('btn-reset-filters');
+
+            document.getElementById('count-library').textContent = libraryItems.length;
+
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const topic = document.getElementById('topic-filter').value;
+
+            const filtered = libraryItems.filter(item => {
+                const matchCat = activeCategory === 'all' || item.category === activeCategory;
+                const matchTopic = topic === 'all' || item.topic === topic;
+                const matchQuery = !query ||
+                    item.title.toLowerCase().includes(query) ||
+                    item.source.toLowerCase().includes(query) ||
+                    item.caption.toLowerCase().includes(query) ||
+                    item.topic.toLowerCase().includes(query) ||
+                    item.authorName.toLowerCase().includes(query);
+                return matchCat && matchTopic && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyBox.classList.remove('hidden');
+
+                const hasFilter = query || topic !== 'all' || activeCategory !== 'all';
+                if (libraryItems.length === 0) {
+                    emptyTitle.textContent = 'المكتبة فارغة حالياً';
+                    emptyDesc.textContent = 'ارفع أول فيديو أو تصميم أو صوت أو نص وسكربت ليُحفظ بشكل دائم ويكون متاحاً للتحميل المباشر.';
+                    btnReset.classList.add('hidden');
+                } else if (hasFilter) {
+                    emptyTitle.textContent = 'لا توجد عناصر مطابقة للبحث أو الفلتر';
+                    emptyDesc.textContent = 'جرّب تغيير كلمة البحث أو إعادة ضبط الفلاتر لعرض جميع العناصر المحفوظة.';
+                    btnReset.classList.remove('hidden');
+                }
+                return;
+            }
+
+            emptyBox.classList.add('hidden');
+
+            // تجهيز روابط المعاينة من IndexedDB للملفات المحفوظة مسبقاً
+            const cardsHTML = await Promise.all(filtered.map(async (item) => {
+                let previewUrl = item.url || '';
+                if (item.hasStoredBlob) {
+                    const objUrl = await getObjectURLForItem(item.id);
+                    if (objUrl) previewUrl = objUrl;
+                }
+                return buildLibraryCardHTML(item, previewUrl);
+            }));
+
+            grid.innerHTML = cardsHTML.join('');
+        }
+
+        async function getObjectURLForItem(itemId) {
+            if (runtimeObjectURLs.has(itemId)) {
+                return runtimeObjectURLs.get(itemId);
+            }
+            const record = await getFileRecordFromIndexedDB(itemId);
+            if (record && record.blob) {
+                const url = URL.createObjectURL(record.blob);
+                runtimeObjectURLs.set(itemId, url);
+                return url;
+            }
+            return '';
+        }
+
+        function buildLibraryCardHTML(item, mediaUrl) {
+            const catMeta = {
+                video: { label: 'فيديو', icon: 'fa-video', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+                image: { label: 'صورة وتصميم', icon: 'fa-image', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+                audio: { label: 'صوتيات', icon: 'fa-headphones', badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30' },
+                text:  { label: 'نص وسكربت', icon: 'fa-file-lines', badge: 'bg-stone-500/20 text-stone-200 border-stone-600/40' }
+            };
+            const meta = catMeta[item.category] || catMeta.text;
+
+            let mediaPreview = '';
+            if (item.category === 'video' && mediaUrl) {
+                mediaPreview = `
+                    <div class="bg-black h-56 relative overflow-hidden">
+                        <video src="${escapeHTML(mediaUrl)}" controls preload="metadata" class="w-full h-full object-cover"></video>
+                    </div>`;
+            } else if (item.category === 'image' && mediaUrl) {
+                mediaPreview = `
+                    <div onclick="openLightbox('${item.id}')" title="اضغط للتكبير" class="bg-[#09110e] h-56 relative overflow-hidden group cursor-zoom-in">
+                        <img src="${escapeHTML(mediaUrl)}" alt="${escapeHTML(item.title)}" onerror="this.src='https://placehold.co/600x600/064e3b/fbbf24?text=Media'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute bottom-2.5 left-2.5 bg-black/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition">
+                            <i class="fa-solid fa-expand ml-1"></i>تكبير
+                        </span>
+                    </div>`;
+            } else if (item.category === 'audio' && mediaUrl) {
+                mediaPreview = `
+                    <div class="bg-gradient-to-br from-[#0b241b] to-[#081712] h-44 p-5 flex flex-col items-center justify-center border-b border-emerald-900/60">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 mb-3">
+                            <i class="fa-solid fa-wave-square text-xl"></i>
+                        </div>
+                        <audio src="${escapeHTML(mediaUrl)}" controls preload="metadata" class="w-full h-9 rounded-lg"></audio>
+                    </div>`;
+            } else if (item.category !== 'text' && !mediaUrl) {
+                mediaPreview = `
+                    <div class="bg-[#0c1612] h-44 p-5 flex flex-col items-center justify-center text-center border-b border-emerald-900/60">
+                        <i class="fa-solid fa-file-circle-question text-2xl text-amber-400 mb-2"></i>
+                        <p class="text-xs font-bold text-stone-200">${escapeHTML(item.fileName || 'ملف مرفق')}</p>
+                        <p class="text-[11px] text-stone-400 mt-1">أعد رفع الملف أو اربط رابطاً مباشراً لمعاينته</p>
+                    </div>`;
+            } else {
+                mediaPreview = `
+                    <div class="bg-gradient-to-br from-[#0e221b] to-[#0a1712] p-4 h-44 overflow-y-auto border-b border-emerald-900/60">
+                        <p class="font-quran text-base leading-relaxed text-emerald-100 whitespace-pre-line">${escapeHTML(item.caption)}</p>
+                    </div>`;
+            }
+
+            const canDelete = !currentUser || item.ownerId === currentUser.id || currentUser.role === 'إدارة';
+            const deleteButton = canDelete ? `
+                <button onclick="deleteLibraryItem('${item.id}')" title="حذف العنصر" class="p-1.5 text-stone-400 hover:text-red-400 hover:bg-red-950/50 rounded-lg transition cursor-pointer">
+                    <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>` : '';
+
+            return `
+                <article class="bg-[#111d18] rounded-2xl shadow-lg border border-emerald-900/70 overflow-hidden flex flex-col justify-between hover:border-emerald-700/80 transition">
+                    <div>
+                        ${mediaPreview}
+
+                        <div class="p-4 sm:p-5">
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-lg border ${meta.badge}">
+                                    <i class="fa-solid ${meta.icon}"></i>
+                                    ${meta.label}
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] font-bold bg-[#0b1411] text-stone-300 border border-emerald-900/70 px-2.5 py-1 rounded-lg">
+                                        ${escapeHTML(item.topic)}
+                                    </span>
+                                    ${deleteButton}
+                                </div>
+                            </div>
+
+                            <h3 class="font-extrabold text-white text-base leading-snug mb-2">
+                                ${escapeHTML(item.title)}
+                            </h3>
+
+                            <!-- شارة المصدر والتوثيق -->
+                            <div class="flex items-start gap-2 bg-emerald-950/80 border border-emerald-800/60 rounded-xl p-2.5 mb-3">
+                                <i class="fa-solid fa-circle-check text-emerald-400 mt-0.5 shrink-0 text-xs"></i>
+                                <span class="text-xs font-semibold text-emerald-100 leading-relaxed">
+                                    المصدر / التوثيق: ${escapeHTML(item.source)}
+                                </span>
+                            </div>
+
+                            ${item.category !== 'text' ? `
+                                <div class="bg-[#0b1411] border border-emerald-900/60 rounded-xl p-2.5 mb-3 max-h-20 overflow-y-auto">
+                                    <p class="text-xs text-stone-300 whitespace-pre-line leading-relaxed">${escapeHTML(item.caption)}</p>
+                                </div>
+                            ` : ''}
+
+                            <div class="flex items-center justify-between text-[11px] text-stone-400 pt-2 border-t border-emerald-900/60">
+                                <div class="truncate">
+                                    <i class="fa-solid fa-user-check text-amber-400 ml-1"></i>
+                                    <span class="font-bold text-stone-200">${escapeHTML(item.authorName)}</span>
+                                    <span dir="ltr" class="text-stone-500">(${escapeHTML(item.authorHandle)})</span>
+                                </div>
+                                <div class="flex items-center gap-1 font-bold text-amber-300 bg-[#0b1411] border border-emerald-900/70 px-2 py-0.5 rounded-md shrink-0">
+                                    <i class="fa-solid fa-download text-[10px]"></i>
+                                    <span id="dl-count-${item.id}">${item.downloads || 0}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-4 pb-4 pt-1 grid grid-cols-2 gap-2.5">
+                        <button onclick="downloadItemRealFile('${item.id}')" class="py-2.5 px-3 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-download"></i>
+                            <span>تحميل الملف</span>
+                        </button>
+                        <button onclick="copyCaptionById('${item.id}')" class="py-2.5 px-3 bg-[#192922] hover:bg-[#21372e] text-amber-300 border border-amber-500/30 font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>نسخ الوصف</span>
+                        </button>
+                    </div>
+                </article>
+            `;
+        }
+
+        // =====================================================================
+        // التحميل الفعلي للملفات المرفوعة (من IndexedDB أو نص أو رابط خارجي)
+        // =====================================================================
+        async function downloadItemRealFile(itemId) {
+            const item = libraryItems.find(i => i.id === itemId);
+            if (!item) return;
+
+            // 1. فحص وجود الملف الأصلي في IndexedDB
+            if (item.hasStoredBlob) {
+                const record = await getFileRecordFromIndexedDB(item.id);
+                if (record && record.blob) {
+                    const url = URL.createObjectURL(record.blob);
+                    triggerFileDownload(url, record.fileName || item.fileName || 'downloaded-file');
+                    setTimeout(() => URL.revokeObjectURL(url), 10000);
+                    incrementDownloadCounter(item);
+                    showToast(`تم تحميل "${record.fileName || item.fileName}" بنجاح.`, 'success');
+                    return;
+                }
+            }
+
+            // 2. إذا كان المحتوى نصياً أو سكربتاً
+            if (item.category === 'text' || (!item.url && item.caption)) {
+                const fileContent = `${item.title}\nالمصدر / التوثيق: ${item.source}\nالناشر: ${item.authorName} (${item.authorHandle})\n========================================\n\n${item.caption}`;
+                const blob = new Blob([fileContent], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                triggerFileDownload(url, item.fileName || 'islamic-script.txt');
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+                incrementDownloadCounter(item);
+                showToast('تم تحميل ملف النص (.txt) بنجاح.', 'success');
+                return;
+            }
+
+            // 3. إذا كان له رابط خارجي مباشر
+            if (item.url) {
+                showToast('جاري تحضير الملف للتحميل...', 'info');
+                try {
+                    const resp = await fetch(item.url);
+                    if (!resp.ok) throw new Error('Fetch failed');
+                    const blob = await resp.blob();
+                    const blobUrl = URL.createObjectURL(blob);
+                    triggerFileDownload(blobUrl, item.fileName || 'media-file');
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 12000);
+                    incrementDownloadCounter(item);
+                    showToast('تم تحميل الملف بنجاح.', 'success');
+                } catch (err) {
+                    triggerFileDownload(item.url, item.fileName || 'media-file');
+                    incrementDownloadCounter(item);
+                    showToast('تم بدء تحميل الملف من الرابط المرفق.', 'success');
+                }
+                return;
+            }
+
+            showToast('لا يوجد ملف مرتبط بهذا العنصر للتحميل.', 'error');
+        }
+
+        function incrementDownloadCounter(item) {
+            item.downloads = (item.downloads || 0) + 1;
+            persistLibraryItems();
+            const span = document.getElementById(`dl-count-${item.id}`);
+            if (span) span.textContent = item.downloads;
+        }
+
+        function triggerFileDownload(url, fileName) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.target = '_blank';
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function copyCaptionById(itemId) {
+            const item = libraryItems.find(i => i.id === itemId);
+            if (!item) return;
+            copyTextToClipboard(item.caption, 'تم نسخ الوصف والهاشتاغات بنجاح.');
+        }
+
+        async function deleteLibraryItem(itemId) {
+            libraryItems = libraryItems.filter(i => i.id !== itemId);
+            if (runtimeObjectURLs.has(itemId)) {
+                URL.revokeObjectURL(runtimeObjectURLs.get(itemId));
+                runtimeObjectURLs.delete(itemId);
+            }
+            await deleteFileFromIndexedDB(itemId);
+            persistLibraryItems();
+            renderLibrary();
+            showToast('تم حذف العنصر من المكتبة.', 'info');
+        }
+
+        // =====================================================================
+        // نافذة الرفع وحفظ الملفات في IndexedDB
+        // =====================================================================
+        function openUploadModal() {
+            const modal = document.getElementById('upload-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeUploadModal() {
+            const modal = document.getElementById('upload-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('upload-form').reset();
+            selectedFileForUpload = null;
+            document.getElementById('upload-file-label').textContent = 'اختر ملفاً (MP4, WebM, PNG, JPG, WebP, MP3, WAV, TXT, JSON)';
+            toggleUploadFileBox();
+        }
+
+        function toggleUploadFileBox() {
+            const cat = document.querySelector('input[name="upCategory"]:checked').value;
+            const fileBox = document.getElementById('upload-file-box');
+            const captionLabel = document.getElementById('up-caption-label');
+            if (cat === 'text') {
+                fileBox.classList.add('hidden');
+                captionLabel.textContent = 'النص الكامل أو السكربت والهاشتاغات *';
+            } else {
+                fileBox.classList.remove('hidden');
+                captionLabel.textContent = 'الوصف والهاشتاغات الجاهزة للنسخ *';
+            }
+        }
+
+        function handleUploadFileChange(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            selectedFileForUpload = file;
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            document.getElementById('upload-file-label').innerHTML = `
+                <span class="text-emerald-300"><i class="fa-solid fa-circle-check ml-1"></i>${escapeHTML(file.name)} (${sizeMB} MB)</span>
+            `;
+        }
+
+        async function handleUploadSubmit(event) {
+            event.preventDefault();
+
+            const submitBtn = document.getElementById('btn-submit-upload');
+            submitBtn.disabled = true;
+
+            try {
+                const category = document.querySelector('input[name="upCategory"]:checked').value;
+                const title = document.getElementById('up-title').value.trim();
+                const topic = document.getElementById('up-topic').value;
+                const source = document.getElementById('up-source').value.trim();
+                const externalUrl = document.getElementById('up-external-url').value.trim();
+                const caption = document.getElementById('up-caption').value.trim();
+
+                const itemId = 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                let hasStoredBlob = false;
+                let fileName = '';
+                let mimeType = '';
+                let url = '';
+
+                if (category !== 'text') {
+                    if (selectedFileForUpload) {
+                        const saved = await saveFileToIndexedDB(itemId, selectedFileForUpload);
+                        if (!saved) {
+                            showToast('تعذر حفظ الملف الكبير في IndexedDB، جرّب ملفاً أصغر أو ضع رابطاً خارجياً.', 'error');
+                            return;
+                        }
+                        hasStoredBlob = true;
+                        fileName = selectedFileForUpload.name;
+                        mimeType = selectedFileForUpload.type || 'application/octet-stream';
+                        const objUrl = URL.createObjectURL(selectedFileForUpload);
+                        runtimeObjectURLs.set(itemId, objUrl);
+                        url = objUrl;
+                    } else if (externalUrl) {
+                        url = externalUrl;
+                        fileName = externalUrl.split('/').pop().split('?')[0] || `media_${category}`;
+                    } else {
+                        showToast('يرجى اختيار ملف من جهازك أو إدخال رابط خارجي مباشر.', 'error');
+                        return;
+                    }
+                } else {
+                    const slug = title.replace(/[^\u0600-\u06FFa-zA-Z0-9_-]+/g, '_') || 'script';
+                    fileName = `${slug}.txt`;
+                    mimeType = 'text/plain;charset=utf-8';
+                }
+
+                const newItem = {
+                    id: itemId,
+                    category,
+                    topic,
+                    title,
+                    source,
+                    caption,
+                    url,
+                    hasStoredBlob,
+                    fileName,
+                    mimeType,
+                    authorName: currentUser ? currentUser.name : 'عضو الجروب',
+                    authorHandle: currentUser ? currentUser.handle : '@member',
+                    ownerId: currentUser ? currentUser.id : 'local',
+                    downloads: 0,
+                    createdAt: new Date().toISOString()
+                };
+
+                libraryItems.unshift(newItem);
+                persistLibraryItems();
+                resetLibraryFilters();
+                closeUploadModal();
+                showToast('تم حفظ الملف ونشره في المكتبة بنجاح.', 'success');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        // =====================================================================
+        // 5. دليل الحسابات والصفحات (يبدأ فارغاً بدون بيانات وهمية)
+        // =====================================================================
+        function openDirectoryModal() {
+            const modal = document.getElementById('directory-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDirectoryModal() {
+            const modal = document.getElementById('directory-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('directory-form').reset();
+        }
+
+        function handleDirectorySubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('dir-name').value.trim();
+            const platform = document.getElementById('dir-platform').value;
+            const specialty = document.getElementById('dir-specialty').value;
+            const url = document.getElementById('dir-url').value.trim();
+            const status = document.getElementById('dir-status').value;
+
+            const entry = {
+                id: 'dir_' + Date.now(),
+                name,
+                platform,
+                specialty,
+                url,
+                status,
+                ownerId: currentUser ? currentUser.id : 'local'
+            };
+
+            directoryItems.unshift(entry);
+            persistDirectoryItems();
+            renderDirectory();
+            closeDirectoryModal();
+            showToast(`تمت إضافة (${name}) إلى دليل الحسابات والصفحات.`, 'success');
+        }
+
+        function deleteDirectoryItem(id) {
+            directoryItems = directoryItems.filter(d => d.id !== id);
+            persistDirectoryItems();
+            renderDirectory();
+            showToast('تم حذف الحساب من الدليل.', 'info');
+        }
+
+        function renderDirectory() {
+            const grid = document.getElementById('directory-grid');
+            const emptyBox = document.getElementById('directory-empty');
+            document.getElementById('count-directory').textContent = directoryItems.length;
+
+            if (directoryItems.length === 0) {
+                grid.innerHTML = '';
+                emptyBox.classList.remove('hidden');
+                return;
+            }
+
+            emptyBox.classList.add('hidden');
+            grid.innerHTML = directoryItems.map(acc => {
+                const isAvailable = acc.status === 'متاح للتعاون';
+                const statusBadge = isAvailable
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+
+                return `
+                    <div class="bg-[#111d18] rounded-2xl border border-emerald-900/70 p-5 shadow-lg flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-11 h-11 rounded-2xl bg-emerald-950 text-amber-300 font-black text-lg flex items-center justify-center border border-amber-400/40 shrink-0">
+                                        ${escapeHTML(acc.name.charAt(0))}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="font-extrabold text-white text-sm truncate">${escapeHTML(acc.name)}</h3>
+                                        <span class="text-xs font-bold text-emerald-300 block">${escapeHTML(acc.platform)} • ${escapeHTML(acc.specialty)}</span>
+                                    </div>
+                                </div>
+                                <button onclick="deleteDirectoryItem('${acc.id}')" title="حذف من الدليل" class="p-1.5 text-stone-400 hover:text-red-400 hover:bg-red-950/50 rounded-lg transition cursor-pointer shrink-0">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-lg border ${statusBadge} mb-3">
+                                <i class="fa-solid fa-circle text-[7px]"></i>
+                                ${escapeHTML(acc.status)}
+                            </span>
+                        </div>
+
+                        <div class="pt-3 border-t border-emerald-900/60 flex items-center justify-between gap-2">
+                            <a href="${escapeHTML(acc.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl text-center transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                <span>فتح الحساب</span>
+                            </a>
+                            <button onclick="copyTextToClipboard('${escapeHTML(acc.url)}', 'تم نسخ رابط الحساب.')" class="py-2 px-3 bg-[#182822] hover:bg-[#21372f] text-amber-300 border border-amber-500/30 font-bold text-xs rounded-xl transition cursor-pointer" title="نسخ الرابط">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // 6. النسخ الاحتياطي والاستعادة بصيغة JSON (شامل لملفات IndexedDB)
+        // =====================================================================
+        function openBackupModal() {
+            const modal = document.getElementById('backup-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBackupModal() {
+            const modal = document.getElementById('backup-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function blobToDataURL(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        function dataURLToBlob(dataUrl, fallbackMime = 'application/octet-stream') {
+            const parts = dataUrl.split(',');
+            if (parts.length < 2) return new Blob([], { type: fallbackMime });
+            const mimeMatch = parts[0].match(/:(.*?);/);
+            const mime = mimeMatch ? mimeMatch[1] : fallbackMime;
+            const byteString = atob(parts[1]);
+            const ab = new ArrayBuffer(byteString.length);
+            const ia = new Uint8Array(ab);
+            for (let i = 0; i < byteString.length; i++) {
+                ia[i] = byteString.charCodeAt(i);
+            }
+            return new Blob([ab], { type: mime });
+        }
+
+        async function exportFullBackupJSON() {
+            showToast('جاري تجهيز ملف النسخة الاحتياطية JSON...', 'info');
+            const embeddedFiles = {};
+
+            for (const item of libraryItems) {
+                if (item.hasStoredBlob) {
+                    const rec = await getFileRecordFromIndexedDB(item.id);
+                    if (rec && rec.blob) {
+                        // تضمين الملفات ضمن النسخة الاحتياطية عندما يكون حجمها مناسباً للـ JSON
+                        if (rec.blob.size <= 15 * 1024 * 1024) {
+                            embeddedFiles[item.id] = {
+                                fileName: rec.fileName || item.fileName,
+                                mimeType: rec.mimeType || item.mimeType,
+                                dataUrl: await blobToDataURL(rec.blob)
+                            };
+                        }
+                    }
+                }
+            }
+
+            const backupPayload = {
+                app: 'ReligiousGroupPlatform',
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                accounts: accountsList,
+                directory: directoryItems,
+                items: libraryItems.map(({ url, ...rest }) => rest),
+                firebaseConfig: safeLocalStorageGet(STORAGE_KEYS.FIREBASE_CONFIG, null),
+                embeddedFiles
+            };
+
+            const jsonStr = JSON.stringify(backupPayload, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            triggerFileDownload(url, `group-backup-${dateStamp}.json`);
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+            showToast('تم تصدير النسخة الاحتياطية الكاملة بصيغة JSON.', 'success');
+        }
+
+        async function importFullBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                const text = await file.text();
+                const data = JSON.parse(text);
+
+                if (Array.isArray(data.accounts)) {
+                    accountsList = data.accounts;
+                    persistAccounts();
+                }
+                if (Array.isArray(data.directory)) {
+                    directoryItems = data.directory;
+                    persistDirectoryItems();
+                }
+                if (Array.isArray(data.items)) {
+                    revokeAllRuntimeURLs();
+                    libraryItems = data.items;
+
+                    if (data.embeddedFiles && typeof data.embeddedFiles === 'object') {
+                        for (const [itemId, fData] of Object.entries(data.embeddedFiles)) {
+                            if (fData && fData.dataUrl) {
+                                const restoredBlob = dataURLToBlob(fData.dataUrl, fData.mimeType);
+                                const restoredFile = new File([restoredBlob], fData.fileName || 'restored-file', {
+                                    type: fData.mimeType || restoredBlob.type
+                                });
+                                await saveFileToIndexedDB(itemId, restoredFile);
+                            }
+                        }
+                    }
+                    persistLibraryItems();
+                }
+
+                if (data.firebaseConfig) {
+                    safeLocalStorageSet(STORAGE_KEYS.FIREBASE_CONFIG, data.firebaseConfig);
+                    tryAutoInitFirebaseFromSavedConfig();
+                }
+
+                renderLibrary();
+                renderDirectory();
+                event.target.value = '';
+                closeBackupModal();
+                showToast('تمت استعادة البيانات والملفات من ملف JSON بنجاح.', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('ملف JSON غير صالح أو تالف.', 'error');
+            }
+        }
+
+        async function wipeAllLocalStorageAndDB() {
+            await clearAllIndexedDBFiles();
+            revokeAllRuntimeURLs();
+            Object.values(STORAGE_KEYS).forEach(k => {
+                try { localStorage.removeItem(k); } catch (e) {}
+            });
+            accountsList = [];
+            libraryItems = [];
+            directoryItems = [];
+            currentUser = null;
+            firebaseEnabled = false;
+            updateStorageModeBadge('تخزين محلي دائم');
+            closeBackupModal();
+            showAuthView();
+            showToast('تم مسح جميع البيانات المحلية بالكامل.', 'info');
+        }
+
+        // =====================================================================
+        // 7. إعداد وربط Firebase (مزامنة حية وحضور لحظي اختياري)
+        // =====================================================================
+        function openFirebaseModal() {
+            const saved = safeLocalStorageGet(STORAGE_KEYS.FIREBASE_CONFIG, null);
+            const textarea = document.getElementById('firebase-config-input');
+            if (saved && !textarea.value.trim()) {
+                textarea.value = JSON.stringify(saved, null, 2);
+            }
+            const modal = document.getElementById('firebase-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeFirebaseModal() {
+            const modal = document.getElementById('firebase-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function parseFirebaseConfigInput(rawText) {
+            const trimmed = rawText.trim();
+            if (!trimmed) throw new Error('الحقل فارغ');
+            try {
+                return JSON.parse(trimmed);
+            } catch (_) {
+                // دعم لصق كائن JS مباشر مثل const firebaseConfig = { ... } أو { ... }
+                const objectMatch = trimmed.match(/\{[\s\S]*\}/);
+                if (!objectMatch) throw new Error('صيغة الإعدادات غير صحيحة');
+                const fn = new Function('return (' + objectMatch[0] + ');');
+                return fn();
+            }
+        }
+
+        function tryAutoInitFirebaseFromSavedConfig() {
+            const savedConfig = safeLocalStorageGet(STORAGE_KEYS.FIREBASE_CONFIG, null);
+            if (savedConfig && savedConfig.apiKey && savedConfig.projectId) {
+                activateFirebaseWithConfig(savedConfig, false);
+            }
+        }
+
+        function saveAndActivateFirebase() {
+            const raw = document.getElementById('firebase-config-input').value;
+            try {
+                const cfg = parseFirebaseConfigInput(raw);
+                if (!cfg || !cfg.apiKey || !cfg.projectId) {
+                    showToast('يرجى التأكد من وجود apiKey و projectId في إعدادات Firebase.', 'error');
+                    return;
+                }
+                safeLocalStorageSet(STORAGE_KEYS.FIREBASE_CONFIG, cfg);
+                activateFirebaseWithConfig(cfg, true);
+                closeFirebaseModal();
+            } catch (e) {
+                showToast('تعذر قراءة إعدادات Firebase. تأكد من صحة الصيغة.', 'error');
+            }
+        }
+
+        function activateFirebaseWithConfig(cfg, showFeedback = true) {
+            try {
+                if (typeof firebase === 'undefined') {
+                    if (showFeedback) showToast('مكتبة Firebase غير متوفرة حالياً.', 'error');
+                    return;
+                }
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(cfg);
+                }
+                firebaseAuth = firebase.auth();
+                firebaseDb = firebase.firestore();
+                firebaseRtdb = cfg.databaseURL ? firebase.database() : null;
+                firebaseEnabled = true;
+                updateStorageModeBadge('Firebase نشط');
+
+                // تفعيل الحضور اللحظي (المتواجدون الآن) عبر Realtime Database إذا توفر databaseURL
+                if (firebaseRtdb) {
+                    const connectedRef = firebaseRtdb.ref('.info/connected');
+                    const presenceRef = firebaseRtdb.ref('group_online_members/' + tabId);
+                    const allOnlineRef = firebaseRtdb.ref('group_online_members');
+
+                    connectedRef.on('value', (snap) => {
+                        if (snap.val() === true) {
+                            presenceRef.onDisconnect().remove();
+                            presenceRef.set({
+                                name: currentUser ? currentUser.name : 'عضو الجروب',
+                                updatedAt: firebase.database.ServerValue.TIMESTAMP
+                            });
+                        }
+                    });
+
+                    allOnlineRef.on('value', (snap) => {
+                        updateOnlineCounterDOM(Math.max(1, snap.numChildren()));
+                    });
+                }
+
+                if (showFeedback) {
+                    showToast('تم تفعيل إعدادات Firebase وحفظها بنجاح.', 'success');
+                }
+            } catch (err) {
+                console.error(err);
+                if (showFeedback) showToast('حدث خطأ أثناء تهيئة Firebase.', 'error');
+            }
+        }
+
+        function disableFirebaseMode() {
+            try {
+                localStorage.removeItem(STORAGE_KEYS.FIREBASE_CONFIG);
+            } catch (e) {}
+            firebaseEnabled = false;
+            document.getElementById('firebase-config-input').value = '';
+            updateStorageModeBadge('تخزين محلي دائم');
+            computeLocalPresenceCount();
+            closeFirebaseModal();
+            showToast('تمت العودة إلى وضع التخزين المحلي الدائم.', 'info');
+        }
+
+        function updateStorageModeBadge(text) {
+            const badge = document.getElementById('storage-mode-badge');
+            if (badge) badge.textContent = text;
+        }
+
+        // =====================================================================
+        // 8. معاينة الصور المكبّرة والإشعارات والنسخ الآمن
+        // =====================================================================
+        async function openLightbox(itemId) {
+            const item = libraryItems.find(i => i.id === itemId);
+            if (!item) return;
+            const url = item.hasStoredBlob ? await getObjectURLForItem(item.id) : item.url;
+            if (!url) return;
+
+            document.getElementById('lightbox-title').textContent = item.title;
+            document.getElementById('lightbox-img').src = url;
+            document.getElementById('lightbox-source').textContent = `المصدر: ${item.source}`;
+            document.getElementById('lightbox-download-btn').onclick = () => downloadItemRealFile(item.id);
+
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyTextToClipboard(text, successMessage) {
+            const area = document.createElement('textarea');
+            area.value = text;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMessage, 'success');
+            } catch (e) {
+                showToast('تعذر النسخ التلقائي.', 'error');
+            } finally {
+                document.body.removeChild(area);
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            const styles = {
+                success: 'bg-[#0e261d] text-white border-amber-400',
+                error: 'bg-red-950 text-red-100 border-red-400',
+                info: 'bg-[#13221c] text-emerald-100 border-emerald-400'
+            };
+            const icons = {
+                success: 'fa-circle-check text-amber-400',
+                error: 'fa-circle-exclamation text-red-400',
+                info: 'fa-circle-info text-emerald-400'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl border-r-4 text-xs sm:text-sm font-bold transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} text-base shrink-0"></i>
+                <span>${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
